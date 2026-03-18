@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proctorix | Enterprise Academic Integrity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        accent: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        }
+                    },
+                    animation: {
+                        'scan': 'scan 3s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 3s ease-in-out infinite alternate',
+                        'soundwave': 'soundwave 1.2s ease-in-out infinite',
+                        'spin-slow': 'spin 2s linear infinite',
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%': { transform: 'translateY(0)', opacity: '0' },
+                            '10%': { opacity: '1' },
+                            '90%': { opacity: '1' },
+                            '100%': { transform: 'translateY(200px)', opacity: '0' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.2)' },
+                            '100%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' }
+                        },
+                        soundwave: {
+                            '0%, 100%': { transform: 'scaleY(0.3)' },
+                            '50%': { transform: 'scaleY(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #020617; /* Tailwind slate-950 */
+            color: #f8fafc; 
+        }
+        
+        /* Grid Background */
+        .bg-grid {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 12px 40px -8px rgba(59, 130, 246, 0.15);
+            transform: translateY(-4px);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #60a5fa, #a855f7);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Modal Scrollbar */
+        .modal-scroll::-webkit-scrollbar { width: 4px; }
+        .modal-scroll::-webkit-scrollbar-track { background: transparent; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+        /* Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal Transition Utilities */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.95) translateY(10px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-accent-500/30 selection:text-white relative">
+
+    <!-- Global Background Glows -->
+    <div class="fixed top-[-20%] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-accent-600/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-5%] w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center cursor-pointer group" onclick="window.scrollTo(0,0)">
+                    <img src="/assets/images/proctorix logo.png" alt="Proctorix Logo" class="h-8 md:h-9 w-auto drop-shadow-[0_0_15px_rgba(59,130,246,0.5)] group-hover:drop-shadow-[0_0_25px_rgba(59,130,246,0.7)] transition-all" 
+                         onerror="this.onerror=null; this.classList.add('hidden'); document.getElementById('nav-fallback').classList.remove('hidden');">
+                    <div id="nav-fallback" class="hidden flex items-center">
+                        <div class="bg-gradient-to-br from-accent-500 to-indigo-600 p-1.5 rounded-lg shadow-[0_0_15px_rgba(59,130,246,0.5)] group-hover:shadow-[0_0_25px_rgba(59,130,246,0.7)] transition-all">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="ml-3 font-bold text-xl tracking-tight text-white">Proctorix</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#platform" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Platform</a>
+                    <a href="#features" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Features</a>
+                    <a href="#compliance" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Compliance</a>
+                    <div class="w-px h-4 bg-slate-800"></div>
+                    <div class="flex items-center gap-4">
+                        <a href="login" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Sign in</a>
+                        <a href="signup" class="relative inline-flex h-9 items-center justify-center rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white shadow transition-colors hover:bg-accent-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50">
+                            Deploy Now
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden p-2 text-slate-400 hover:text-white rounded-lg transition-colors" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-b border-white/10 px-4 py-6 space-y-4 absolute w-full top-16">
+            <a href="#platform" class="block text-sm font-medium text-slate-300">Platform</a>
+            <a href="#features" class="block text-sm font-medium text-slate-300">Features</a>
+            <div class="border-t border-slate-800 pt-4 flex flex-col gap-3">
+                <a href="login" class="block text-center text-sm font-medium text-white border border-slate-700 py-2.5 rounded-md hover:bg-slate-800">Sign in</a>
+                <a href="signup" class="block text-center bg-accent-600 text-white px-4 py-2.5 rounded-md text-sm font-medium">Deploy Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden border-b border-white/5">
+        <div class="absolute inset-0 bg-grid z-0"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto reveal active">
+                <!-- Badge -->
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/50 border border-accent-500/30 text-accent-400 mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-500"></span>
+                    </span>
+                    <span class="text-xs font-semibold tracking-wide">Proctorix AI Engine 2.0 Live</span>
+                </div>
+                
+                <!-- Headline -->
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-6 leading-[1.1]">
+                    Unbreakable <br class="hidden md:block" />
+                    <span class="text-gradient">Academic Integrity.</span>
+                </h1>
+                
+                <!-- Subheadline -->
+                <p class="text-lg md:text-xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Secure your remote assessments with military-grade browser lockdown, continuous biometric identity verification, and real-time behavioral AI.
+                </p>
+
+                <!-- CTAs -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="signup" class="w-full sm:w-auto px-8 py-3.5 rounded-md bg-white text-slate-950 font-bold hover:bg-slate-200 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                        Start Free Trial
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#platform" class="w-full sm:w-auto px-8 py-3.5 rounded-md glass font-semibold text-white hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="play" class="w-4 h-4 text-accent-400"></i>
+                        Watch Demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dashboard Visualization -->
+            <div class="mt-20 relative max-w-5xl mx-auto reveal active animate-float" style="animation-delay: 0.2s;">
+                <!-- Browser Frame -->
+                <div class="rounded-xl border border-white/10 bg-slate-900 shadow-2xl overflow-hidden relative z-10">
+                    
+                    <!-- Header -->
+                    <div class="bg-slate-950 border-b border-white/5 px-4 py-3 flex items-center">
+                        <div class="flex gap-2 w-20">
+                            <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                        </div>
+                        <div class="flex-1 flex justify-center">
+                            <div class="bg-slate-900 border border-white/5 rounded-md px-3 py-1 text-xs text-slate-400 font-mono flex items-center gap-2">
+                                <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+                                admin.proctorix.in/session/live
+                            </div>
+                        </div>
+                        <div class="w-20 flex justify-end">
+                            <div class="w-6 h-6 rounded-full bg-accent-600/20 border border-accent-500/50 flex items-center justify-center">
+                                <span class="text-[10px] text-accent-400 font-bold">JD</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- App Body -->
+                    <div class="flex flex-col md:flex-row h-[450px] bg-slate-900">
+                        
+                        <!-- Sidebar -->
+                        <div class="hidden md:flex flex-col w-64 border-r border-white/5 p-4 bg-slate-950/50">
+                            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Live Sessions</div>
+                            <div class="space-y-2">
+                                <div class="p-2.5 rounded-lg bg-accent-600/10 border border-accent-500/20 flex items-center justify-between cursor-pointer">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                                        <span class="text-sm font-medium text-white">CS101 Final</span>
+                                    </div>
+                                    <span class="text-xs text-accent-400 font-mono">142 Live</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg border border-transparent hover:bg-slate-800/50 flex items-center justify-between cursor-pointer transition-colors">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-2 h-2 rounded-full bg-slate-600"></div>
+                                        <span class="text-sm font-medium text-slate-400">BIO202 Midterm</span>
+                                    </div>
+                                    <span class="text-xs text-slate-500 font-mono">Ended</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-auto p-4 rounded-lg bg-slate-900 border border-white/5">
+                                <div class="text-xs text-slate-400 mb-2">System Status</div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="cpu" class="w-4 h-4 text-accent-400"></i>
+                                    <span class="text-sm font-mono text-white">AI Engine Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Main Content (AI Video Feed Simulation) -->
+                        <div class="flex-1 p-6 relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 to-slate-900 flex items-center justify-center">
+                            
+                            <!-- Video Feed Container -->
+                            <div class="w-full max-w-lg aspect-video rounded-lg border border-slate-700 bg-slate-950 relative overflow-hidden shadow-2xl">
+                                
+                                <!-- Fake User Silhouette -->
+                                <div class="absolute inset-0 flex items-end justify-center opacity-30">
+                                    <i data-lucide="user" class="w-64 h-64 text-slate-500 -mb-10"></i>
+                                </div>
+
+                                <!-- AI Overlay UI -->
+                                <div class="absolute top-4 left-4 flex gap-2">
+                                    <div class="px-2 py-1 rounded bg-slate-900/80 border border-white/10 backdrop-blur text-[10px] font-mono text-emerald-400 flex items-center gap-1.5">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                                        REC
+                                    </div>
+                                    <div class="px-2 py-1 rounded bg-slate-900/80 border border-white/10 backdrop-blur text-[10px] font-mono text-white">
+                                        FPS: 30
+                                    </div>
+                                </div>
+
+                                <!-- Face Tracking Bounding Box -->
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] w-32 h-40 border-2 border-accent-500/50 rounded-lg">
+                                    <!-- Corners -->
+                                    <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-accent-400"></div>
+                                    <div class="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-accent-400"></div>
+                                    <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-accent-400"></div>
+                                    <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-accent-400"></div>
+                                    
+                                    <!-- Scan Line Animation -->
+                                    <div class="absolute top-0 left-0 w-full h-0.5 bg-accent-400 shadow-[0_0_8px_#60a5fa] animate-scan z-20"></div>
+
+                                    <!-- Identification Label -->
+                                    <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 bg-accent-500/20 border border-accent-500/50 rounded text-[8px] font-mono text-accent-300">
+                                        ID MATCH: 99.8%
+                                    </div>
+                                </div>
+
+                                <!-- Live Metrics Console -->
+                                <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                                    <div class="space-y-1">
+                                        <div class="text-[9px] font-mono text-slate-400">EYE TRACKING <span class="text-emerald-400">NORMAL</span></div>
+                                        <div class="text-[9px] font-mono text-slate-400">AUDIO LEVEL <span class="text-emerald-400">SILENT</span></div>
+                                        <div class="text-[9px] font-mono text-slate-400">SECONDARY DEVICES <span class="text-emerald-400">0 DETECTED</span></div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-[10px] font-mono text-white">John Doe</div>
+                                        <div class="text-[9px] font-mono text-slate-500">UID: 8492-AX</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Abstract Glow Behind Mockup -->
+                <div class="absolute top-1/2 left-1/2 w-full max-w-2xl h-64 bg-accent-600/20 blur-[100px] -translate-x-1/2 -translate-y-1/2 -z-10"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted By Section -->
+    <section class="py-10 border-b border-white/5 relative z-10 bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <p class="text-center text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6">Securing millions of assessments for</p>
+            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <!-- Placeholder SVG Logos -->
+                <div class="flex items-center gap-2 font-bold text-xl text-white"><i data-lucide="hexagon" class="w-6 h-6"></i> OMNI UNI</div>
+                <div class="flex items-center gap-2 font-bold text-xl text-white"><i data-lucide="triangle" class="w-6 h-6"></i> ACME INST</div>
+                <div class="flex items-center gap-2 font-bold text-xl text-white"><i data-lucide="circle" class="w-6 h-6"></i> GLOBAL TECH</div>
+                <div class="flex items-center gap-2 font-bold text-xl text-white"><i data-lucide="square" class="w-6 h-6"></i> APEX ED</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Redesigned Features Bento Grid -->
+    <section id="features" class="py-32 relative z-10 bg-[#060b18]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-20 md:text-center reveal">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-6">Enterprise-grade integrity, <br class="hidden md:block" />packaged in a beautiful UI.</h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">Stop cheating before it happens without degrading the student experience. Proctorix runs invisibly in the background, surfacing only the data that matters.</p>
+            </div>
+
+            <!-- Bento Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Card 1: Browser Lockdown (Wide Top Left) -->
+                <div class="glass-panel rounded-3xl p-8 md:col-span-2 relative overflow-hidden group reveal flex flex-col justify-between min-h-[400px]">
+                    <div class="absolute top-0 right-0 w-80 h-80 bg-accent-500/10 rounded-full blur-[100px] group-hover:bg-accent-500/20 transition-all duration-700"></div>
+                    
+                    <div class="relative z-10 max-w-lg mb-10">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mb-6 shadow-lg">
+                            <i data-lucide="shield-alert" class="w-6 h-6 text-accent-400"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">Absolute Browser Lockdown</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm">Our custom client hooks into the OS to prevent screen sharing, virtual machines, copy/pasting, and unauthorized applications with zero performance impact.</p>
+                    </div>
+                    
+                    <!-- Sleek Visual Element -->
+                    <div class="relative z-10 mt-auto bg-[#0a101d] border border-white/10 rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
+                            <span class="text-xs font-mono text-slate-500 tracking-wider">BACKGROUND PROCESSES</span>
+                            <span class="text-xs font-mono text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">SECURE</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 bg-slate-900/50 p-2.5 rounded-lg border border-white/5 transition-colors hover:bg-slate-800/50">
+                                <div class="w-8 h-8 rounded-md bg-red-500/10 flex items-center justify-center border border-red-500/20">
+                                    <i data-lucide="x" class="w-4 h-4 text-red-400"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-slate-300 line-through decoration-red-500/50">Discord.exe</div>
+                                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">COMMUNICATION_APP</div>
+                                </div>
+                                <span class="ml-auto text-[10px] font-bold font-mono text-red-400 bg-red-400/10 px-2 py-1 rounded">BLOCKED</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-900/50 p-2.5 rounded-lg border border-accent-500/20 transition-colors hover:bg-slate-800/50 shadow-[0_0_15px_rgba(59,130,246,0.1)]">
+                                <div class="w-8 h-8 rounded-md bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+                                    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-white">Assessment Window</div>
+                                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">PROCTORIX_CLIENT</div>
+                                </div>
+                                <span class="ml-auto text-[10px] font-bold font-mono text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">FOCUSED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Biometrics (Square Top Right) -->
+                <div class="glass-panel rounded-3xl p-8 md:col-span-1 relative overflow-hidden group reveal flex flex-col justify-between min-h-[400px]">
+                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-1/2 bg-gradient-to-t from-purple-500/10 to-transparent"></div>
+                    
+                    <div class="relative z-10 mb-8">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mb-6 shadow-lg">
+                            <i data-lucide="scan-face" class="w-6 h-6 text-purple-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Continuous Biometrics</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Verifies identity at start and continuously confirms the same person is present.</p>
+                    </div>
+
+                    <!-- Visual Face Scanning Graphic -->
+                    <div class="relative z-10 mt-auto h-48 w-full rounded-2xl border border-white/10 bg-[#0a101d] overflow-hidden flex items-center justify-center">
+                        <div class="absolute top-2 right-2 flex gap-1 z-20">
+                            <div class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse"></div>
+                            <div class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                        </div>
+                        <!-- Abstract Face Wireframe -->
+                        <i data-lucide="user-focus" class="w-24 h-24 text-slate-600 opacity-50"></i>
+                        <!-- Scanning Line -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent animate-scan shadow-[0_0_15px_#a855f7]"></div>
+                        <!-- Frame Corner Accents -->
+                        <div class="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-purple-500/50 rounded-tl-sm"></div>
+                        <div class="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-purple-500/50 rounded-tr-sm"></div>
+                        <div class="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-purple-500/50 rounded-bl-sm"></div>
+                        <div class="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-purple-500/50 rounded-br-sm"></div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Acoustic Analysis (Square Bottom Left) -->
+                <div class="glass-panel rounded-3xl p-8 md:col-span-1 relative overflow-hidden group reveal flex flex-col justify-between min-h-[320px]">
+                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div class="relative z-10 mb-8">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mb-6 shadow-lg">
+                            <i data-lucide="waveform-lines" class="w-6 h-6 text-emerald-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Acoustic Analysis</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Filters background noise while actively listening for whispers or secondary voices.</p>
+                    </div>
+
+                    <!-- Animated Soundwave Visual -->
+                    <div class="relative z-10 mt-auto h-24 w-full rounded-2xl border border-white/10 bg-[#0a101d] flex items-center justify-center gap-1.5 px-6">
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-8 animate-soundwave" style="animation-delay: 0.1s"></div>
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-12 animate-soundwave" style="animation-delay: 0.3s"></div>
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-6 animate-soundwave" style="animation-delay: 0.6s"></div>
+                        <div class="w-2 bg-emerald-400 rounded-full h-16 animate-soundwave" style="animation-delay: 0.2s; box-shadow: 0 0 10px rgba(52,211,153,0.5)"></div>
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-10 animate-soundwave" style="animation-delay: 0.5s"></div>
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-7 animate-soundwave" style="animation-delay: 0.8s"></div>
+                        <div class="w-2 bg-emerald-500/80 rounded-full h-4 animate-soundwave" style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Audit Reports (Wide Bottom Right) -->
+                <div class="glass-panel rounded-3xl p-8 md:col-span-2 relative overflow-hidden group reveal flex flex-col justify-between min-h-[320px]">
+                    <div class="flex flex-col md:flex-row gap-10 h-full items-center">
+                        <div class="flex-1 relative z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mb-6 shadow-lg">
+                                <i data-lucide="align-left" class="w-6 h-6 text-yellow-400"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Automated Incident Timelines</h3>
+                            <p class="text-slate-400 leading-relaxed text-sm">Instructors don't need to watch hours of video. Our engine flags specific timestamps with severity scores for rapid, effortless review.</p>
+                        </div>
+                        
+                        <!-- Sleek Timeline Visual Element -->
+                        <div class="w-full md:w-72 bg-[#0a101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative z-10 space-y-4">
+                            <!-- Timeline Row 1 -->
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></div>
+                                <div class="h-2.5 bg-slate-800 rounded-full w-full overflow-hidden">
+                                    <div class="h-full bg-slate-600 w-full"></div>
+                                </div>
+                            </div>
+                            <!-- Timeline Row 2 (Incident) -->
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-red-500 shrink-0 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></div>
+                                <div class="h-2.5 bg-slate-800 rounded-full w-full overflow-hidden">
+                                    <div class="h-full bg-red-500 w-3/4"></div>
+                                </div>
+                            </div>
+                            <!-- Timeline Row 3 -->
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></div>
+                                <div class="h-2.5 bg-slate-800 rounded-full w-full overflow-hidden">
+                                    <div class="h-full bg-slate-600 w-[85%]"></div>
+                                </div>
+                            </div>
+                            <!-- Timeline Row 4 (Warning) -->
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-yellow-400 shrink-0 shadow-[0_0_8px_rgba(250,204,21,0.6)]"></div>
+                                <div class="h-2.5 bg-slate-800 rounded-full w-full overflow-hidden">
+                                    <div class="h-full bg-yellow-400 w-1/2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Global CTA -->
+    <section class="py-24 relative z-10 border-t border-white/5 bg-slate-950 overflow-hidden">
+        <!-- Background Gradient Graphic -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-full bg-gradient-to-b from-accent-600/10 to-transparent pointer-events-none"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight">Deploy in minutes. Secure forever.</h2>
+            <p class="text-lg text-slate-400 mb-10">Integrates flawlessly with Canvas, Blackboard, Moodle, and custom LMS platforms via LTI 1.3.</p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="signup" class="w-full sm:w-auto px-8 py-4 rounded-md bg-white text-slate-950 font-bold hover:bg-slate-200 transition-all flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.1)] transform hover:-translate-y-0.5">
+                    Create Organization Account
+                </a>
+                <a href="login" class="w-full sm:w-auto px-8 py-4 rounded-md bg-slate-900 border border-slate-700 text-white font-semibold hover:bg-slate-800 transition-all flex items-center justify-center transform hover:-translate-y-0.5">
+                    Admin Sign in
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-white/10 pt-16 pb-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <img src="/assets/images/proctorix logo.png" alt="Proctorix Logo" class="h-7 w-auto grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all" 
+                             onerror="this.onerror=null; this.classList.add('hidden'); document.getElementById('footer-fallback').classList.remove('hidden');">
+                        <div id="footer-fallback" class="hidden flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-accent-400"></i>
+                            <span class="font-bold text-xl tracking-tight text-white">Proctorix</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 text-sm max-w-sm mb-6">
+                        The modern standard for academic integrity. AI-powered remote proctoring built for the enterprise.
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <a href="#" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="text-sm text-slate-400 hover:text-accent-400 transition-colors">Features</a></li>
+                        <li><a href="system-check" class="text-sm text-slate-400 hover:text-accent-400 transition-colors flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5"></i> System Check</a></li>
+                        <li><a href="signup" class="text-sm text-slate-400 hover:text-accent-400 transition-colors">Register</a></li>
+                        <li><a href="login" class="text-sm text-slate-400 hover:text-accent-400 transition-colors">Sign in</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><button onclick="openLegalModal('Privacy Policy')" class="text-sm text-slate-400 hover:text-accent-400 transition-colors text-left">Privacy Policy</button></li>
+                        <li><button onclick="openLegalModal('Terms of Service')" class="text-sm text-slate-400 hover:text-accent-400 transition-colors text-left">Terms of Service</button></li>
+                        <li><button onclick="openLegalModal('SOC2 Compliance')" class="text-sm text-slate-400 hover:text-accent-400 transition-colors text-left">SOC2 Compliance</button></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-slate-500">© 2026 Proctorix Systems Inc. All rights reserved.</p>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400 bg-slate-900 border border-white/5 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    All Systems Operational
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Universal Legal Modal -->
+    <div id="legalModal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeModal('legalModal')"></div>
+        <div class="modal-content relative w-full max-w-2xl bg-slate-900 border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[85vh]">
+            
+            <div class="flex items-center justify-between p-6 border-b border-white/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-800 border border-white/5 flex items-center justify-center">
+                        <i data-lucide="file-text" class="w-5 h-5 text-accent-400"></i>
+                    </div>
+                    <h3 id="legalModalTitle" class="text-xl font-bold text-white tracking-tight">Document Title</h3>
+                </div>
+                <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white transition-colors bg-slate-800/50 hover:bg-slate-800 p-2 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto modal-scroll text-slate-300 text-sm leading-relaxed space-y-6">
+                <p><strong>Last Updated: October 24, 2025</strong></p>
+                <p>This is a dynamically generated placeholder for the requested legal document. In a production environment, this would contain the actual, legally binding text for the Proctorix platform.</p>
+                <h4 class="text-white font-semibold text-base">1. Data Collection & Telemetry</h4>
+                <p>Proctorix strictly adheres to minimal-footprint data collection. Biometric data is processed ephemerally in memory and is never permanently stored on our servers. Video telemetry is encrypted at rest using AES-256 and requires explicit institutional keys for decryption.</p>
+                <h4 class="text-white font-semibold text-base">2. User Responsibilities</h4>
+                <p>By initializing a secure session, the end-user agrees to allow system-level hooks required for preventing unauthorized application switching and network interception. Attempting to bypass the sandbox environment via virtual machines will result in an immediate session flag.</p>
+                <h4 class="text-white font-semibold text-base">3. Compliance Frameworks</h4>
+                <p>Our infrastructure is audited annually for SOC2 Type II compliance. We fully support GDPR right-to-be-forgotten requests, initiated via the institutional administrator panel. All sub-processors are vetted against the same stringent privacy standards.</p>
+                <p>For detailed inquiries regarding our security posture, please contact <a href="mailto:security@proctorix.in" class="text-accent-400 hover:underline">security@proctorix.in</a>.</p>
+            </div>
+            
+            <div class="p-4 border-t border-white/5 bg-slate-950/50 rounded-b-2xl flex justify-end">
+                <button onclick="closeModal('legalModal')" class="px-6 py-2.5 rounded-lg bg-white text-slate-950 font-semibold hover:bg-slate-200 transition-colors text-sm">
+                    Acknowledge & Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-lg');
+                nav.style.background = 'rgba(2, 6, 23, 0.8)'; // Darker on scroll
+            } else {
+                nav.classList.remove('shadow-lg');
+                nav.style.background = 'rgba(15, 23, 42, 0.6)'; // Lighter glass at top
+            }
+        });
+
+        // Scroll Reveal Animation Logic
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100; // when to trigger
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        setTimeout(reveal, 100);
+
+        // --- Legal Modal Logic ---
+        function openLegalModal(title) {
+            document.getElementById('legalModalTitle').innerText = title;
+            const modal = document.getElementById('legalModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    </script>
+</body>
+</html>

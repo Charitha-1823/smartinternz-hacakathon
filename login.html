@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in to Proctorix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .mesh-bg {
+            background-color: #0f172a;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(228,100%,74%,0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(253,16%,7%,1) 0px, transparent 50%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-gray-900 font-sans antialiased min-h-screen flex selection:bg-primary-100 selection:text-primary-900">
+
+    <!-- Left Side: Premium Branding -->
+    <div class="hidden lg:flex lg:w-1/2 mesh-bg flex-col justify-between p-16 relative overflow-hidden shadow-[inset_-10px_0_20px_rgba(0,0,0,0.1)]">
+        <!-- Abstract Animated Background Shapes -->
+        <div class="absolute -top-40 -left-40 w-[500px] h-[500px] bg-primary-600/30 rounded-full mix-blend-screen filter blur-[100px] animate-[pulse_8s_ease-in-out_infinite]"></div>
+        <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-indigo-500/20 rounded-full mix-blend-screen filter blur-[80px] animate-[pulse_10s_ease-in-out_infinite_reverse]"></div>
+
+        <div class="relative z-10">
+            <a href="index.html" class="inline-block mb-20 transition-transform hover:scale-105">
+                <img src="/assets/images/proctorix logo.png" alt="Proctorix Logo" class="h-10 w-auto" 
+                     onerror="this.onerror=null; this.classList.add('hidden'); document.getElementById('login-fallback').classList.remove('hidden');">
+                <div id="login-fallback" class="hidden flex items-center gap-2">
+                    <div class="bg-primary-600 p-2 rounded-xl">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-white">Proctorix</span>
+                </div>
+            </a>
+            
+            <div class="glass-panel p-10 rounded-3xl shadow-2xl max-w-lg">
+                <h1 class="text-4xl font-bold text-white leading-[1.2] mb-6 tracking-tight">
+                    Enterprise-grade <br /> academic integrity.
+                </h1>
+                <p class="text-slate-300 text-lg leading-relaxed">
+                    Sign in to access your assessment dashboard, review AI-generated integrity reports, and manage your institutional security settings.
+                </p>
+                
+                <div class="mt-10 flex items-center gap-4 text-sm font-medium text-slate-400">
+                    <i data-lucide="shield" class="w-5 h-5 text-emerald-400"></i>
+                    SOC2 Type II Certified Infrastructure
+                </div>
+            </div>
+        </div>
+
+        <div class="relative z-10 border-t border-slate-800 pt-8 mt-10">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">Trusted by top institutions globally</p>
+            <div class="flex gap-8 opacity-60">
+                <i data-lucide="university" class="w-7 h-7 text-white hover:text-primary-400 transition-colors"></i>
+                <i data-lucide="graduation-cap" class="w-7 h-7 text-white hover:text-primary-400 transition-colors"></i>
+                <i data-lucide="library" class="w-7 h-7 text-white hover:text-primary-400 transition-colors"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side: Minimalist Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative bg-white lg:bg-transparent">
+        <div class="w-full max-w-[420px] bg-white lg:bg-transparent lg:p-0 p-8 rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-gray-100 lg:border-none">
+            
+            <!-- Mobile Logo -->
+            <a href="index.html" class="flex items-center justify-center gap-2 mb-10 lg:hidden">
+                <img src="/assets/images/proctorix logo.png" alt="Proctorix Logo" class="h-8 w-auto" 
+                     onerror="this.onerror=null; this.classList.add('hidden'); document.getElementById('mobile-login-fallback').classList.remove('hidden');">
+                <div id="mobile-login-fallback" class="hidden flex items-center gap-2">
+                    <div class="bg-primary-600 p-2 rounded-xl">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-gray-900">Proctorix</span>
+                </div>
+            </a>
+
+            <div class="text-center lg:text-left mb-8">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back</h2>
+                <p class="text-gray-500 mt-2 text-sm font-medium">Please enter your credentials to authenticate.</p>
+            </div>
+
+            <!-- Sleek Role Segmented Control -->
+            <div class="flex p-1 bg-gray-100/80 rounded-xl mb-8 border border-gray-200/50">
+                <button onclick="toggleRole('student')" id="btn-student" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all bg-white text-gray-900 shadow-sm border border-gray-200/50">
+                    Student
+                </button>
+                <button onclick="toggleRole('admin')" id="btn-admin" class="flex-1 py-2.5 text-sm font-bold rounded-lg transition-all text-gray-500 hover:text-gray-700 border border-transparent">
+                    Administrator
+                </button>
+            </div>
+
+            <form id="loginForm" class="space-y-5" onsubmit="handleLogin(event)">
+                <input type="hidden" id="role" name="role" value="student">
+                
+                <div id="error-message" class="hidden p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 font-medium flex items-center gap-3">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    <span id="error-text"></span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-sm font-semibold text-gray-700">Email address</label>
+                    <div class="relative group">
+                        <i data-lucide="mail" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-primary-500 transition-colors"></i>
+                        <input id="email" type="email" required 
+                               class="w-full bg-white border border-gray-300 rounded-xl py-3 pl-11 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-sm" 
+                               placeholder="name@university.edu">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-semibold text-gray-700">Password</label>
+                        <a href="#" class="text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors">Forgot password?</a>
+                    </div>
+                    <div class="relative group">
+                        <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-primary-500 transition-colors"></i>
+                        <input id="password" type="password" required 
+                               class="w-full bg-white border border-gray-300 rounded-xl py-3 pl-11 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-sm" 
+                               placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center pt-2">
+                    <input id="remember-me" type="checkbox" class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded cursor-pointer transition-colors">
+                    <label for="remember-me" class="ml-2 block text-sm font-medium text-gray-600 cursor-pointer select-none">Keep me signed in for 7 days</label>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow-[0_4px_14px_0_rgba(0,0,0,0.1)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15)] transition-all transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 flex justify-center items-center mt-4">
+                    <span id="btn-text">Authenticate as Student</span>
+                </button>
+            </form>
+
+            <p class="mt-10 text-center text-sm font-medium text-gray-600">
+                Don't have an account? <a href="signup" class="font-bold text-primary-600 hover:text-primary-700 transition-colors">Create one</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleRole(role) {
+            const studentBtn = document.getElementById('btn-student');
+            const adminBtn = document.getElementById('btn-admin');
+            const roleInput = document.getElementById('role');
+            const btnText = document.getElementById('btn-text');
+
+            const activeClass = "bg-white text-gray-900 shadow-sm border-gray-200/50";
+            const inactiveClass = "text-gray-500 hover:text-gray-700 border-transparent bg-transparent shadow-none";
+
+            if (role === 'student') {
+                studentBtn.className = `flex-1 py-2.5 text-sm font-bold rounded-lg transition-all border ${activeClass}`;
+                adminBtn.className = `flex-1 py-2.5 text-sm font-bold rounded-lg transition-all border ${inactiveClass}`;
+                roleInput.value = 'student';
+                btnText.innerText = "Authenticate as Student";
+            } else {
+                adminBtn.className = `flex-1 py-2.5 text-sm font-bold rounded-lg transition-all border ${activeClass}`;
+                studentBtn.className = `flex-1 py-2.5 text-sm font-bold rounded-lg transition-all border ${inactiveClass}`;
+                roleInput.value = 'admin';
+                btnText.innerText = "Authenticate as Administrator";
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btn-text');
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            const role = document.getElementById('role').value;
+
+            errorDiv.classList.add('hidden');
+            btn.disabled = true;
+            btnText.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mr-2"></i> Verifying...';
+            lucide.createIcons();
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            try {
+                // UI simulation delay
+                await new Promise(r => setTimeout(r, 1200));
+
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value,
+                        role: role
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Verification Failed. Invalid credentials.');
+
+                localStorage.setItem('token', data.token);
+                window.location.href = data.role === 'ADMIN' ? '/admin/dashboard.html' : '/student/dashboard.html';
+
+            } catch (err) {
+                errorText.innerText = err.message;
+                errorDiv.classList.remove('hidden');
+                
+                // Shake animation for error
+                errorDiv.classList.add('animate-[pulse_0.2s_ease-in-out_2]');
+                setTimeout(() => errorDiv.classList.remove('animate-[pulse_0.2s_ease-in-out_2]'), 400);
+
+                btn.disabled = false;
+                btnText.innerText = role === 'student' ? "Authenticate as Student" : "Authenticate as Administrator";
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>
